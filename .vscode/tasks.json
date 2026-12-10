@@ -5,17 +5,17 @@
             "label": "Build Debug",
             "type": "shell",
             "command": "[ -d ${workspaceFolder}/build/Debug ] || cmake --preset Debug -S ${workspaceFolder} && cmake --build ${workspaceFolder}/build/Debug --config Debug -j$(nproc)",
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
+            "group": "build",
             "problemMatcher": ["$gcc"]
         },
         {
             "label": "Build Release",
             "type": "shell",
             "command": "[ -d ${workspaceFolder}/build/Release ] || cmake --preset Release -S ${workspaceFolder} && cmake --build ${workspaceFolder}/build/Release --config Release -j$(nproc)",
-            "group": "build",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
             "problemMatcher": ["$gcc"]
         },
         {

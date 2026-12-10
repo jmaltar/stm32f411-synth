@@ -53,8 +53,8 @@ PCD_HandleTypeDef hpcd_USB_OTG_FS;
 
 /* USER CODE BEGIN PV */
 int16_t audio_buffer[buffer_length];
-Synth<FMVoice<buffer_length_div_4>> synth{sample_rate};
-//Synth<SimpleVoice<buffer_length_div_4>> synth{sample_rate};
+Synth<FMVoice<buffer_length_div_4>> synth;
+//Synth<SimpleVoice<buffer_length_div_4>> synth;
 volatile uint32_t dma_half_count = 0;
 volatile uint32_t dma_full_count = 0;
 
@@ -92,12 +92,12 @@ static void run_synth(int16_t* buf) {
 */
 
 void HAL_I2S_TxHalfCpltCallback(I2S_HandleTypeDef *hi2s) {
-    dma_half_count++;
+    dma_half_count = dma_half_count + 1;
     synth(audio_buffer);
 }
 
 void HAL_I2S_TxCpltCallback(I2S_HandleTypeDef *hi2s) {
-    dma_full_count++;
+    dma_full_count = dma_full_count + 1;
     synth(audio_buffer + buffer_length_div_2);
 }
 
@@ -123,7 +123,7 @@ static void midi_task(void) {
                 if (d2 > 0) {
                     auto& v = synth.voices[0];
                     snprintf(buf, sizeof(buf), "NoteOn: %d vel=%d | v0: note=%d freq=%.1f gain=%.3f idle=%d\r\n",
-                        d1, d2, v.current_note, (double)v.freq, (double)v.gain, (int)v.adsr.idle);
+                        d1, d2, synth.slots[0].note, (double)v.freq, (double)v.gain, (int)!v.active());
                 } else {
                     snprintf(buf, sizeof(buf), "NoteOff: %d\r\n", d1);
                 }
@@ -185,7 +185,6 @@ int main(void)
   /* USER CODE BEGIN 2 */
   uart_print("Booting...\r\n");
   tusb_init();
-  synth.voices[0].adsr_init();
   HAL_StatusTypeDef i2s_status = HAL_I2S_Transmit_DMA(&hi2s2, reinterpret_cast<uint16_t*>(audio_buffer), buffer_length);
   uart_print(i2s_status == HAL_OK ? "I2S DMA started\r\n" : "I2S DMA FAILED\r\n");
   /* USER CODE END 2 */
